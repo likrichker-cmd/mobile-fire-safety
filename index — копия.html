@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fire Safety — Daily Routine Match</title>
+<style>
+:root {
+  --accent: #ff4500;
+  --card-bg: rgba(255, 255, 255, 0.9);
+  --correct: #d4edda;
+  --incorrect: #f8d7da;
+}
+body {
+  font-family: system-ui, sans-serif;
+  background: url('https://img.freepik.com/free-vector/realistic-fire-flames-background_23-2149117753.jpg') center/cover fixed;
+  color: #fff;
+  margin: 0;
+  padding: 20px;
+}
+.container {
+  max-width: 1200px;
+  margin: auto;
+}
+h1 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+p.lead {
+  text-align: center;
+  margin-top: 0;
+  color: #ffdcdc;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+.card img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.dropzone {
+  background: rgba(255, 255, 255, 0.6);
+  margin-top: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  color: #333;
+  min-height: 32px;
+}
+.tilebank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 25px;
+}
+.tile {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #222;
+  cursor: pointer;
+  font-weight: 600;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+.tile.selected {
+  background: var(--accent);
+  color: #fff;
+}
+button {
+  display: block;
+  margin: 20px auto;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.result {
+  text-align: center;
+  font-weight: 700;
+}
+.correct-zone { background: var(--correct) !important; }
+.incorrect-zone { background: var(--incorrect) !important; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔥 Fire Safety — Daily Routine 🔥</h1>
+  <p class="lead">Tap a word, then tap the matching picture. When done, press <b>Check</b>.</p>
+  <div class="board" id="board"></div>
+  <div class="tilebank" id="tilebank"></div>
+  <button onclick="checkAnswers()">Check</button>
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+const data = [
+  {word:"daily routine", img:"https://thestarglobalschool.com/wp-content/uploads/2021/07/4.png"},
+  {word:"to surf the internet", img:"https://www.dataguard.com/hs-fs/hubfs/Sicher%20surfen%20im%20Internet%20-%20DataGuard%20Blog.webp"},
+  {word:"to drive a car", img:"https://www.shutterstock.com/image-photo/young-indian-businessman-happily-drives-600nw-2500486407.jpg"},
+  {word:"retired firefighter", img:"https://s7d2.scene7.com/is/image/TWCNews/roberts-1"},
+  {word:"engineering lab", img:"https://www.azom.com/images/Article_Images/ImageForArticle_19004_15822132095041577.png"},
+  {word:"fire alarm", img:"https://www.securitastechnology.com/sites/securitastechnology.com/files/media/2021-11/Closed-up%20of%20Fire%20alarm%20press%20machine%20%281%29.jpg"},
+  {word:"prevent fire", img:"https://outletanasac.cl/wp-content/uploads/2024/12/Stopfire.png"},
+  {word:"wildfire", img:"https://hr.uw.edu/cfd/wp-content/uploads/sites/19/2024/07/Wildfire-season-safety.jpeg"},
+  {word:"to put on a uniform", img:"https://uppler-platform-otego.s3.eu-west-3.amazonaws.com/uppler_default/64/e3/74163be6565d7577d12fae82bad2.jpg"},
+  {word:"fire hose", img:"https://fireandsafetywa.com.au/wp-content/uploads/2018/10/BIC-Hose.png"},
+  {word:"to spray water", img:"https://canada.dixonvalve.com/sites/default/files/styles/news_image/public/stock-image-of-fire-nozzle.jpg.webp"},
+  {word:"first aid", img:"https://ohs.com.au/cdn/shop/products/First-aid-training-online_large_large_large_13049ba3-7fdf-46fb-92f9-598315663209.jpg"},
+  {word:"emergency", img:"https://icma.org/sites/default/files/2024-07/Feature%207.jpg"},
+  {word:"packed schedule", img:"https://villaristudios.com/uploads/images/busy-schedule.jpg"},
+  {word:"morning drills", img:"https://www.verywellhealth.com/thmb/d70RQYdpNU_rtaADGt92tipp-X8=/750x0/filters:no_upscale():max_bytes(150000):strip_icc()/VWH-GettyImages-1334658317-b1a9ea2a6c644f77bdd43b9a3d3b127c.jpg"},
+  {word:"to rescue a victim", img:"https://www.chinadaily.com.cn/china/images/attachement/jpg/site1/20080514/0013729ece6b0994728f0c.jpg"},
+  {word:"morning line-up", img:"https://www.goruck.com/cdn/shop/articles/service-first-2-FF-lineup.jpg?v=1668495208"}
+];
+
+const board = document.getElementById("board");
+const tilebank = document.getElementById("tilebank");
+
+data.forEach(item => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<img src="${item.img}" alt="${item.word}">
+                    <div class="dropzone" data-word="${item.word}">Tap here</div>`;
+  board.appendChild(card);
+});
+
+let selectedWord = null;
+
+// make tiles
+let shuffled = [...data].sort(()=>Math.random()-0.5);
+shuffled.forEach(d => {
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  tile.textContent = d.word;
+  tile.onclick = () => selectWord(tile);
+  tilebank.appendChild(tile);
+});
+
+function selectWord(tile){
+  document.querySelectorAll(".tile").forEach(t=>t.classList.remove("selected"));
+  tile.classList.add("selected");
+  selectedWord = tile.textContent;
+}
+
+document.querySelectorAll(".dropzone").forEach(zone => {
+  zone.onclick = () => {
+    if(selectedWord){
+      zone.textContent = selectedWord;
+      zone.dataset.dropped = selectedWord;
+      document.querySelectorAll(".tile").forEach(t=>{
+        if(t.textContent===selectedWord) t.classList.remove("selected");
+      });
+      selectedWord = null;
+    }
+  };
+});
+
+function checkAnswers(){
+  let correct = 0;
+  document.querySelectorAll(".dropzone").forEach(z=>{
+    if(z.dataset.dropped === z.dataset.word){
+      z.classList.add("correct-zone");
+      z.classList.remove("incorrect-zone");
+      correct++;
+    } else {
+      z.classList.add("incorrect-zone");
+      z.classList.remove("correct-zone");
+    }
+  });
+  document.getElementById("result").textContent = `✅ ${correct}/${data.length} correct`;
+}
+</script>
+</body>
+</html>
+
